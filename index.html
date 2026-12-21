@@ -10,117 +10,190 @@
     <title>Test Vocacional CHASIDE</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2pdf.js CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Supabase JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 12mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            #contenedorPrincipal {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+
+            #seccionResultados {
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            #hojaImpresionPDF {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 md:p-8">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
 
-    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-10 border border-slate-200">
-
-        <!-- Encabezado Institucional -->
-        <header class="text-center border-b pb-6 mb-8">
-            <h1 class="text-xl md:text-2xl font-bold text-slate-900 uppercase">Test de Orientación Vocacional CHASIDE
-            </h1>
-            <h2 class="text-lg font-semibold text-slate-700 mt-1">Orientación Educativa y Recursos Socioemocionales</h2>
-            <h3 class="text-md font-medium text-blue-700 mt-1"> Educación Media Superior</h3>
-        </header>
-
-        <form id="chasideForm" onsubmit="procesarFormulario(event)">
-
-            <!-- Sección 1: Datos del Estudiante -->
-            <section class="mb-8 bg-slate-50 p-6 rounded-lg border border-slate-200">
-                <h4 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">1. Datos del Estudiante</h4>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nombre completo *</label>
-                        <input type="text" id="nombre" required placeholder="Ej. Ramos Cortés Ximena"
-                            class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Escuela *</label>
-                        <input type="text" id="escuela" required value="CBTis No. 142"
-                            class="w-full p-2.5 border rounded-md bg-slate-100 text-slate-600">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Semestre *</label>
-                        <select id="semestre" required
-                            class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                            <option value="">Selecciona semestre</option>
-                            <option value="1er Semestre">1er Semestre</option>
-                            <option value="2do Semestre">2do Semestre</option>
-                            <option value="3er Semestre">3er Semestre</option>
-                            <option value="4to Semestre">4to Semestre</option>
-                            <option value="5to Semestre">5to Semestre</option>
-                            <option value="6to Semestre">6to Semestre</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Grupo *</label>
-                        <input type="text" id="grupo" required placeholder="Ej. A"
-                            class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-
-                    <!-- Campo Turno -->
-                    <div>
-                        <label for="turno" class="block text-sm font-medium text-slate-700 mb-1">
-                            Turno
-                        </label>
-                        <select id="turno" name="turno" required
-                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                            <option value="">-- Selecciona el Turno --</option>
-                            <option value="Matutino">Matutino</option>
-                            <option value="Vespertino">Vespertino</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Generación *</label>
-                        <input type="text" id="generacion" required placeholder="Ej. 2024-2027"
-                            class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Carrera técnica / Especialidad
-                            *</label>
-                        <input type="text" id="especialidad" required
-                            placeholder="Ej. Contabilidad, Programación, Construcción..."
-                            class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                </div>
-            </section>
-
-            <!-- Sección 2: Cuestionario -->
-            <section class="mb-8">
-                <h4 class="text-lg font-bold text-slate-800 mb-2 border-b pb-2">2. Cuestionario de Preguntas</h4>
-                <p class="text-sm text-slate-600 mb-6">Lee detenidamente cada afirmación y responde <strong>SÍ</strong>
-                    o <strong>NO</strong> según tu preferencia personal.</p>
-
-                <div id="preguntasContainer" class="space-y-4"></div>
-            </section>
-
-            <!-- Botón de Envío -->
-            <div class="text-center pt-4">
-                <button type="submit" id="btnSubmit"
-                    class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-200 text-lg">
-                    Obtener Resultados
-                </button>
+    <!-- Barra de progreso fija -->
+    <div id="barraProgresoSticky" class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center gap-4">
+            <div class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+                Progreso: <span id="progresoTexto" class="text-blue-700">0 / 98</span>
             </div>
+            <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div id="progresoBarra" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div id="progresoPorcentaje" class="text-xs font-bold text-slate-500 w-10 text-right">0%</div>
+        </div>
+    </div>
 
-        </form>
+    <div class="p-4 md:p-8">
+        <div id="contenedorPrincipal" class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-10 border border-slate-200">
+
+            <!-- Encabezado Institucional -->
+            <header class="no-print text-center border-b pb-6 mb-8">
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 uppercase">Test de Orientación Vocacional CHASIDE</h1>
+                <h2 class="text-lg font-semibold text-slate-700 mt-1">Orientación Educativa y Recursos Socioemocionales</h2>
+                <h3 class="text-md font-medium text-blue-700 mt-1">Educación Media Superior</h3>
+            </header>
+
+            <form id="chasideForm" onsubmit="procesarFormulario(event)">
+
+                <!-- Sección 1: Datos del Estudiante -->
+                <section class="no-print mb-8 bg-slate-50 p-6 rounded-lg border border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">1. Datos del Estudiante</h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label for="nombre" class="block text-sm font-medium text-slate-700 mb-1">Nombre completo *</label>
+                            <input type="text" id="nombre" required placeholder="Ej. Ramos Cortés Ximena"
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <p class="text-xs text-slate-500 mt-1">Tu nombre solo se usa para generar tu constancia; no se guarda en la base de datos.</p>
+                        </div>
+
+                        <div>
+                            <label for="escuelaSelect" class="block text-sm font-medium text-slate-700 mb-1">Escuela / Plantel *</label>
+                            <select id="escuelaSelect" required onchange="toggleOtroCampo('escuelaSelect', 'escuelaOtraContainer', 'escuelaOtra')"
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="CBTis No. 142" selected>CBTis No. 142</option>
+                                <option value="OTRA">Otra escuela / plantel</option>
+                            </select>
+                            <div id="escuelaOtraContainer" class="hidden mt-2">
+                                <input type="text" id="escuelaOtra" placeholder="Escribe el nombre de tu escuela o plantel"
+                                    class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="semestre" class="block text-sm font-medium text-slate-700 mb-1">Semestre *</label>
+                            <select id="semestre" required
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecciona semestre</option>
+                                <option value="1er Semestre">1er Semestre</option>
+                                <option value="2do Semestre">2do Semestre</option>
+                                <option value="3er Semestre">3er Semestre</option>
+                                <option value="4to Semestre">4to Semestre</option>
+                                <option value="5to Semestre">5to Semestre</option>
+                                <option value="6to Semestre">6to Semestre</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="grupo" class="block text-sm font-medium text-slate-700 mb-1">Grupo *</label>
+                            <input type="text" id="grupo" required maxlength="10" placeholder="Ej. A, B, 5A"
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label for="turno" class="block text-sm font-medium text-slate-700 mb-1">Turno *</label>
+                            <select id="turno" name="turno" required
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecciona turno</option>
+                                <option value="Matutino">Matutino</option>
+                                <option value="Vespertino">Vespertino</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="generacion" class="block text-sm font-medium text-slate-700 mb-1">Generación *</label>
+                            <select id="generacion" required
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecciona generación</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="especialidadSelect" class="block text-sm font-medium text-slate-700 mb-1">Carrera técnica / Especialidad *</label>
+                            <select id="especialidadSelect" required onchange="toggleOtroCampo('especialidadSelect', 'especialidadOtraContainer', 'especialidadOtra')"
+                                class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecciona especialidad</option>
+                                <option value="Administración de Recursos Humanos">Administración de Recursos Humanos</option>
+                                <option value="Construcción">Construcción</option>
+                                <option value="Contabilidad">Contabilidad</option>
+                                <option value="Gestión e Innovación Turística">Gestión e Innovación Turística</option>
+                                <option value="Laboratorista Químico">Laboratorista Químico</option>
+                                <option value="Programación">Programación</option>
+                                <option value="OTRA">Otra especialidad / Bachillerato General</option>
+                            </select>
+                            <div id="especialidadOtraContainer" class="hidden mt-2">
+                                <input type="text" id="especialidadOtra" placeholder="Escribe tu especialidad o bachillerato"
+                                    class="w-full p-2.5 border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección 2: Cuestionario -->
+                <section class="no-print mb-8">
+                    <h4 class="text-lg font-bold text-slate-800 mb-2 border-b pb-2">2. Cuestionario Vocacional</h4>
+                    <p class="text-sm text-slate-600 mb-6">Lee detenidamente cada afirmación y responde <strong>SÍ</strong>
+                        o <strong>NO</strong> según tu preferencia personal.</p>
+
+                    <div id="preguntasContainer" class="space-y-3"></div>
+                </section>
+
+                <!-- Botón de Envío -->
+                <div class="no-print text-center pt-4">
+                    <button type="submit" id="btnSubmit"
+                        class="bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-200 text-lg">
+                        Obtener Resultados
+                    </button>
+                </div>
+
+            </form>
+        </div>
     </div>
 
     <script>
         // --- CONFIGURACIÓN DE SUPABASE ---
         const SUPABASE_URL = "https://kefnpgzmbtgkdtxqospv.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MEh236Nl0nRcrO9bFDT5ug_gx3t4dlv";
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+            db: { schema: 'chaside' }
+        });
 
         // Preguntas oficiales del Test CHASIDE
         const PREGUNTAS_CHASIDE = [
@@ -129,7 +202,7 @@
             "¿Le gustaría dirigir un proyecto de construcción, diseño urbano o infraestructura en su ciudad?",
             "¿Ante una frustración o contratiempo siempre mantiene una actitud positiva y resiliente?",
             "¿Se dedicaría a brindar auxilio a personas accidentadas o en situaciones de peligro extremo?",
-            "¿Cuándo era niño/a, le interesaba saber cómo funcionaban por dentro sus juguetes u objetos?",
+            "¿Cuando era niño/a, le interesaba saber cómo funcionaban por dentro sus juguetes u objetos?",
             "¿Le interesan más los fenómenos y misterios de la naturaleza que las innovaciones tecnológicas?",
             "¿Escucha con empatía y atención los problemas planteados por sus compañeros/as o amigos/as?",
             "¿Se ofrecería con gusto para explicar o tutorar a alguien en un tema que usted domina?",
@@ -138,11 +211,11 @@
             "¿Entiende o le llama la atención cómo funcionan la oferta, la demanda, la inflación y los mercados financieros?",
             "¿Formar parte de una institución con estructura, disciplina y uniforme oficial le generaría orgullo y pertenencia?",
             "¿Participaría en disciplinas deportivas extremas o profesiones de alto riesgo y descarga de adrenalina?",
-            "¿Organiza su dinero de manera responsable para que siempre le alcance sus compromisos?",
+            "¿Organiza su dinero de manera responsable para que siempre le alcance para sus compromisos?",
             "¿Convence fácilmente a otras personas sobre sus puntos de vista e ideas?",
             "¿Le interesa conocer cómo funcionan las inteligencias artificiales, los algoritmos o las tecnologías emergentes?",
             "¿Ante una situación de emergencia imprevista, actúa con rapidez y cabeza fría?",
-            "¿Cuándo tiene que resolver un problema lógico o matemático, es perseverante hasta encontrar la respuesta?",
+            "¿Cuando tiene que resolver un problema lógico o matemático, es perseverante hasta encontrar la respuesta?",
             "¿Aceptaría ser invitado/a para planificar, organizar y/o dirigir eventos deportivos o recreativos?",
             "¿Es usted quien suele poner un toque de entusiasmo, energía e integración en las reuniones?",
             "¿Cree que el análisis minucioso de los detalles es tan importante como la visión general del proyecto?",
@@ -173,7 +246,7 @@
             "¿Haría un curso de diseño técnico, impresión 3D o fabricación digital para crear piezas y prototipos?",
             "¿Elegiría una profesión que requiera disponibilidad para viajar constantemente o residir temporalmente fuera?",
             "¿Le resultaría atractivo trabajar y vivir en entornos rurales vinculados al campo, la naturaleza o el sector agropecuario?",
-            "¿Cuándo trabaja en equipo, le entusiasma liderar la lluvia de ideas y proponer nuevas rutas?",
+            "¿Cuando trabaja en equipo, le entusiasma liderar la lluvia de ideas y proponer nuevas rutas?",
             "¿Le resulta natural y sencillo asumir la coordinación de un grupo de trabajo?",
             "¿Le resultan fascinantes temas de biología, genética o ciencias de la vida?",
             "¿Le gustaría desempeñarse como Director/a Comercial o de Marketing en una empresa?",
@@ -224,6 +297,8 @@
             "¿Identifica qué es el Producto Interno Bruto (PIB) o los indicadores principales que miden la economía de un país?"
         ];
 
+        const ORDEN_AREAS = ["C", "H", "A", "S", "I", "D", "E"];
+
         // Matriz de equivalencias CHASIDE
         const MATRIZ_CHASIDE = {
             intereses: {
@@ -248,7 +323,7 @@
 
         const DESCRIPCIONES = {
             C: {
-                area: "Administrativa y Contables",
+                area: "Administrativas y Contables",
                 descripcion: "Se destaca en la organización, planificación estratégica, liderazgo de equipos y gestión de recursos. Posee inclinación por el análisis financiero, el comercio, los negocios digitales y la optimización de procesos en empresas u organizaciones.",
                 aptitudes: "Organización impecable, capacidad de negociación, visión estratégica, liderazgo de proyectos, manejo eficiente del tiempo y facilidad para interpretar datos financieros y de mercado.",
                 carreras: "Administración de Empresas, Contaduría Pública, Marketing Digital, Comercio Internacional, Finanzas, Gestión de Negocios Digitales, Logística y Cadena de Suministro, Recursos Humanos, Emprendimiento e Innovación."
@@ -291,35 +366,131 @@
             }
         };
 
-        // Función global para generar folios anónimos
+        let formularioEnviado = false;
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function generarFolio() {
-            const año = new Date().getFullYear();
+            const anio = new Date().getFullYear();
             const aleatorio = Math.random().toString(36).substring(2, 7).toUpperCase();
-            return `CHS-${año}-${aleatorio}`;
+            return `CHS-${anio}-${aleatorio}`;
+        }
+
+        function toggleOtroCampo(selectId, containerId, inputId) {
+            const select = document.getElementById(selectId);
+            const container = document.getElementById(containerId);
+            const input = document.getElementById(inputId);
+            const esOtra = select.value === "OTRA";
+            container.classList.toggle("hidden", !esOtra);
+            input.required = esOtra;
+            if (!esOtra) input.value = "";
+        }
+
+        function poblarGeneraciones() {
+            const select = document.getElementById("generacion");
+            const anioActual = new Date().getFullYear();
+            for (let inicio = anioActual - 3; inicio <= anioActual + 1; inicio++) {
+                const valor = `${inicio}-${inicio + 3}`;
+                const option = document.createElement("option");
+                option.value = valor;
+                option.textContent = valor;
+                select.appendChild(option);
+            }
+        }
+
+        function actualizarProgreso() {
+            const total = PREGUNTAS_CHASIDE.length;
+            const contestadas = document.querySelectorAll('#preguntasContainer input[type="radio"]:checked').length;
+            const porcentaje = Math.round((contestadas / total) * 100);
+
+            document.getElementById("progresoTexto").textContent = `${contestadas} / ${total}`;
+            document.getElementById("progresoPorcentaje").textContent = `${porcentaje}%`;
+
+            const barra = document.getElementById("progresoBarra");
+            barra.style.width = `${porcentaje}%`;
+            if (contestadas === total) {
+                barra.classList.remove("bg-blue-600");
+                barra.classList.add("bg-emerald-600");
+            } else {
+                barra.classList.remove("bg-emerald-600");
+                barra.classList.add("bg-blue-600");
+            }
+        }
+
+        function actualizarEstiloTarjeta(num) {
+            const card = document.getElementById(`card_p_${num}`);
+            const labelSi = document.getElementById(`label_si_${num}`);
+            const labelNo = document.getElementById(`label_no_${num}`);
+            const seleccionada = document.querySelector(`input[name="p_${num}"]:checked`);
+
+            if (!card) return;
+
+            card.classList.remove("bg-slate-50", "border-slate-200", "bg-blue-50/40", "border-blue-300");
+            if (seleccionada) {
+                card.classList.add("bg-blue-50/40", "border-blue-300");
+            } else {
+                card.classList.add("bg-slate-50", "border-slate-200");
+            }
+
+            const basePill = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold cursor-pointer select-none transition min-w-[76px]";
+            const inactivo = "bg-white border-slate-300 text-slate-700 hover:bg-slate-100";
+            const activoSi = "bg-blue-600 border-blue-600 text-white shadow-sm";
+            const activoNo = "bg-slate-700 border-slate-700 text-white shadow-sm";
+
+            labelSi.className = `${basePill} ${seleccionada?.value === "SI" ? activoSi : inactivo}`;
+            labelNo.className = `${basePill} ${seleccionada?.value === "NO" ? activoNo : inactivo}`;
+        }
+
+        function obtenerMayores(obj) {
+            const max = Math.max(...ORDEN_AREAS.map(k => obj[k]));
+            if (max <= 0) return [];
+            return ORDEN_AREAS.filter(k => obj[k] === max);
+        }
+
+        function normalizarGrupo(valor) {
+            return valor.trim().toUpperCase().replace(/^EJ\.?\s*/i, "").replace(/\s+/g, "");
         }
 
         document.addEventListener("DOMContentLoaded", () => {
+            poblarGeneraciones();
+
             const container = document.getElementById("preguntasContainer");
             PREGUNTAS_CHASIDE.forEach((pregunta, index) => {
                 const num = index + 1;
                 const div = document.createElement("div");
-                div.className = "p-4 rounded-lg bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3";
+                div.id = `card_p_${num}`;
+                div.className = "p-4 rounded-lg bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors";
                 div.innerHTML = `
-                  <div class="text-sm md:text-base text-slate-800 font-medium">
-                    <span class="font-bold text-blue-700 mr-1">${num}.</span> ${pregunta}
-                  </div>
-                  <div class="flex items-center gap-6 shrink-0">
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="p_${num}" value="SI" required class="w-4 h-4 text-blue-600">
-                      <span class="text-sm font-semibold text-slate-700">SÍ</span>
-                    </label>
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="p_${num}" value="NO" class="w-4 h-4 text-slate-400">
-                      <span class="text-sm font-semibold text-slate-700">NO</span>
-                    </label>
-                  </div>
+                    <div class="text-sm md:text-base text-slate-800 font-medium">
+                        <span class="font-bold text-blue-700 mr-1">${num}.</span> ${pregunta}
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <label id="label_si_${num}" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border bg-white border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold cursor-pointer select-none transition min-w-[76px]">
+                            <input type="radio" name="p_${num}" value="SI" required class="sr-only">
+                            <span>SÍ</span>
+                        </label>
+                        <label id="label_no_${num}" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border bg-white border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold cursor-pointer select-none transition min-w-[76px]">
+                            <input type="radio" name="p_${num}" value="NO" class="sr-only">
+                            <span>NO</span>
+                        </label>
+                    </div>
                 `;
                 container.appendChild(div);
+            });
+
+            container.addEventListener("change", (event) => {
+                if (event.target.matches('input[type="radio"]')) {
+                    const num = event.target.name.replace("p_", "");
+                    actualizarEstiloTarjeta(num);
+                    actualizarProgreso();
+                }
             });
         });
 
@@ -328,14 +499,14 @@
             if (e.stopPropagation) e.stopPropagation();
 
             const btn = document.getElementById("btnSubmit");
-            if (btn.disabled) return;
+            if (btn.disabled || formularioEnviado) return;
 
             btn.disabled = true;
             btn.textContent = "Procesando y Guardando...";
 
             // 1. Recopilar respuestas
             const respuestas = {};
-            for (let i = 1; i <= 98; i++) {
+            for (let i = 1; i <= PREGUNTAS_CHASIDE.length; i++) {
                 const seleccion = document.querySelector(`input[name="p_${i}"]:checked`);
                 respuestas[i] = seleccion ? seleccion.value : "NO";
             }
@@ -346,8 +517,8 @@
                 aptitudes: { C: 0, H: 0, A: 0, S: 0, I: 0, D: 0, E: 0 }
             };
 
-            for (let cat in MATRIZ_CHASIDE) {
-                for (let rubro in MATRIZ_CHASIDE[cat]) {
+            for (const cat in MATRIZ_CHASIDE) {
+                for (const rubro in MATRIZ_CHASIDE[cat]) {
                     MATRIZ_CHASIDE[cat][rubro].forEach(numPregunta => {
                         if (respuestas[numPregunta] === "SI") {
                             puntajes[cat][rubro]++;
@@ -356,24 +527,28 @@
                 }
             }
 
-            const obtenerMayor = (obj) => Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b);
-            const maxInteres = obtenerMayor(puntajes.intereses);
-            const maxAptitud = obtenerMayor(puntajes.aptitudes);
+            const topIntereses = obtenerMayores(puntajes.intereses);
+            const topAptitudes = obtenerMayores(puntajes.aptitudes);
+            const topInteresValor = topIntereses.length > 0 ? topIntereses.join(",") : "N/A";
+            const topAptitudValor = topAptitudes.length > 0 ? topAptitudes.join(",") : "N/A";
 
             const folioGenerado = generarFolio();
+            const escuelaSel = document.getElementById("escuelaSelect").value;
+            const especialidadSel = document.getElementById("especialidadSelect").value;
 
             const estudiante = {
                 folioEstudiante: folioGenerado,
-                nombre: document.getElementById("nombre").value.trim(), // Solo se usa localmente para el PDF de la constancia
-                escuela: document.getElementById("escuela").value.trim(),
+                nombre: document.getElementById("nombre").value.trim(), // Solo para la constancia local
+                escuela: escuelaSel === "OTRA" ? document.getElementById("escuelaOtra").value.trim() : escuelaSel,
                 semestre: document.getElementById("semestre").value,
-                grupo: document.getElementById("grupo").value.trim(),
-                especialidad: document.getElementById("especialidad").value.trim(),
-                generacion: document.getElementById("generacion").value.trim(),
+                grupo: normalizarGrupo(document.getElementById("grupo").value),
+                especialidad: especialidadSel === "OTRA" ? document.getElementById("especialidadOtra").value.trim() : especialidadSel,
+                generacion: document.getElementById("generacion").value,
                 turno: document.getElementById("turno").value
             };
 
             // 3. Guardar registro ANÓNIMO en Supabase (sin la columna 'nombre')
+            let guardadoExitoso = false;
             try {
                 const { error } = await supabaseClient.from('respuestas_chaside').insert([{
                     folio: estudiante.folioEstudiante,
@@ -397,154 +572,200 @@
                     aptitud_i: puntajes.aptitudes.I,
                     aptitud_d: puntajes.aptitudes.D,
                     aptitud_e: puntajes.aptitudes.E,
-                    top_interes: maxInteres,
-                    top_aptitud: maxAptitud
+                    top_interes: topInteresValor,
+                    top_aptitud: topAptitudValor
                 }]);
 
                 if (error) {
                     console.error("Error devuelto por Supabase:", error);
                     alert("Atención al guardar en la base de datos: " + error.message);
                 } else {
+                    guardadoExitoso = true;
                     console.log("¡Registro anónimo guardado exitosamente en Supabase!");
                 }
             } catch (err) {
                 console.error("Error de conexión:", err);
+                alert("No se pudo conectar con la base de datos, pero tu constancia se generó localmente.");
             }
 
-            // 4. Mostrar constancia personalizada en pantalla (aquí sí lleva el nombre para la impresión del alumno)
-            mostrarResultadosEnPantalla(estudiante, puntajes, maxInteres, maxAptitud, estudiante.folioEstudiante);
+            // 4. Mostrar constancia personalizada en pantalla
+            mostrarResultadosEnPantalla(estudiante, puntajes, topIntereses, topAptitudes, estudiante.folioEstudiante);
 
-            btn.disabled = false;
-            btn.textContent = "Obtener Resultados";
+            formularioEnviado = true;
+            btn.disabled = true;
+            btn.textContent = guardadoExitoso ? "Resultados Generados ✓" : "Constancia Generada (sin guardar en BD)";
         }
-        let datosEstudianteActual = null;
 
-        function mostrarResultadosEnPantalla(estudiante, puntajes, maxInteres, maxAptitud, folioEstudiante) {
-            const interesInfo = DESCRIPCIONES[maxInteres];
-            const aptitudInfo = DESCRIPCIONES[maxAptitud];
-            const folioFinal = folioEstudiante || 'S/F';
+        function renderBloqueAreas(claves, tipo, puntajes) {
+            if (claves.length === 0) {
+                return `<p style="font-size: 12px; color: #475569; margin: 6px 0;">No se registraron respuestas afirmativas suficientes en esta sección (puntaje máximo: 0).</p>`;
+            }
 
-            datosEstudianteActual = estudiante;
+            const puntajeMax = tipo === "intereses" ? puntajes.intereses[claves[0]] : puntajes.aptitudes[claves[0]];
+            const maximoPosible = tipo === "intereses" ? 10 : 4;
+            const avisoEmpate = claves.length > 1
+                ? `<p style="font-size: 11px; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 4px; margin: 6px 0 10px 0;"><strong>Empate detectado en ${claves.length} áreas</strong> con una puntuación de <strong>${puntajeMax}</strong> de ${maximoPosible}. Se muestran todas las áreas afines:</p>`
+                : "";
+
+            const bloques = claves.map(clave => {
+                const info = DESCRIPCIONES[clave];
+                if (tipo === "intereses") {
+                    return `
+                        <div style="margin-bottom: 10px; padding-left: 8px; border-left: 3px solid #2563eb;">
+                            <p style="font-size: 12px; margin: 3px 0;"><strong>${info.area} (${clave})</strong> — Puntuación: <strong>${puntajes.intereses[clave]}</strong> de ${maximoPosible}.</p>
+                            <p style="font-size: 11px; color: #334155; margin: 4px 0; text-align: justify;">${info.descripcion}</p>
+                            <p style="font-size: 11px; margin: 4px 0;"><strong>Posibles carreras a seguir:</strong> ${info.carreras}</p>
+                        </div>
+                    `;
+                }
+                return `
+                    <div style="margin-bottom: 10px; padding-left: 8px; border-left: 3px solid #059669;">
+                        <p style="font-size: 12px; margin: 3px 0;"><strong>${info.area} (${clave})</strong> — Puntuación: <strong>${puntajes.aptitudes[clave]}</strong> de ${maximoPosible}.</p>
+                        <p style="font-size: 11px; color: #334155; margin: 4px 0; text-align: justify;"><strong>Aptitudes que se destacan:</strong> ${info.aptitudes}</p>
+                        <p style="font-size: 11px; margin: 4px 0;"><strong>Carreras afines:</strong> ${info.carreras}</p>
+                    </div>
+                `;
+            }).join("");
+
+            return avisoEmpate + bloques;
+        }
+
+        function mostrarResultadosEnPantalla(estudiante, puntajes, topIntereses, topAptitudes, folioEstudiante) {
+            const folioFinal = escapeHTML(folioEstudiante || 'S/F');
+            const fechaAplicacion = new Date().toLocaleDateString("es-MX", {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
 
             const contenedorPrevio = document.getElementById("seccionResultados");
             if (contenedorPrevio) {
                 contenedorPrevio.remove();
             }
 
+            const filasResumen = ORDEN_AREAS.map(k => {
+                const esTopI = topIntereses.includes(k);
+                const esTopA = topAptitudes.includes(k);
+                return `
+                    <tr>
+                        <td style="padding: 4px 6px; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #1e3a8a;">${k}</td>
+                        <td style="padding: 4px 6px; border-bottom: 1px solid #e2e8f0;">${DESCRIPCIONES[k].area}</td>
+                        <td style="padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: center; ${esTopI ? 'font-weight: bold; color: #1d4ed8; background: #eff6ff;' : ''}">${puntajes.intereses[k]} / 10</td>
+                        <td style="padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: center; ${esTopA ? 'font-weight: bold; color: #047857; background: #ecfdf5;' : ''}">${puntajes.aptitudes[k]} / 4</td>
+                    </tr>
+                `;
+            }).join("");
+
             const contenedor = document.createElement("div");
             contenedor.id = "seccionResultados";
             contenedor.className = "mt-10 pt-8 border-t-2 border-blue-900";
 
             contenedor.innerHTML = `
-        <!-- Hoja de Constancia Visible en Pantalla -->
-        <div id="hojaImpresionPDF" class="bg-white p-6 md:p-8 rounded-lg border border-slate-300 shadow-sm max-w-3xl mx-auto text-slate-800 font-sans">
-            <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 20px;">
-              <h2 style="font-size: 15px; font-weight: bold; margin: 0; color: #0f172a;">TEST DE ORIENTACIÓN VOCACIONAL CHASIDE</h2>
-              <h3 style="font-size: 13px; font-weight: bold; margin: 4px 0; color: #334155;">ORIENTACIÓN EDUCATIVA - FORMACIÓN SOCIOEMOCIONAL</h3>
-              <h4 style="font-size: 12px; color: #1e3a8a; margin: 0;">RESULTADOS OBTENIDOS</h4>
-            </div>
+                <!-- Hoja de Constancia Visible en Pantalla -->
+                <div id="hojaImpresionPDF" class="bg-white p-6 md:p-8 rounded-lg border border-slate-300 shadow-sm max-w-3xl mx-auto text-slate-800 font-sans">
+                    <div style="text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 16px;">
+                        <h2 style="font-size: 15px; font-weight: bold; margin: 0; color: #0f172a;">TEST DE ORIENTACIÓN VOCACIONAL CHASIDE</h2>
+                        <h3 style="font-size: 12px; font-weight: bold; margin: 4px 0; color: #334155;">ORIENTACIÓN EDUCATIVA Y RECURSOS SOCIOEMOCIONALES</h3>
+                        <h4 style="font-size: 12px; color: #1e3a8a; margin: 0;">CONSTANCIA DE RESULTADOS</h4>
+                    </div>
 
-            <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 12px;">
-              <p style="margin: 3px 0;"><strong>FOLIO:</strong> ${folioFinal}</p>
-              <p style="margin: 3px 0;"><strong>NOMBRE:</strong> ${estudiante.nombre}</p>
-              <p style="margin: 3px 0;"><strong>ESCUELA:</strong> ${estudiante.escuela}</p>
-              <p style="margin: 3px 0;">
-                <strong>SEMESTRE:</strong> ${estudiante.semestre} &nbsp;|&nbsp; 
-                <strong>GRUPO:</strong> "${estudiante.grupo}" &nbsp;|&nbsp; 
-                <strong>TURNO:</strong> ${estudiante.turno} &nbsp;|&nbsp; 
-                <strong>ESPECIALIDAD:</strong> ${estudiante.especialidad}
-              </p>
-              <p style="margin: 3px 0;"><strong>GENERACIÓN:</strong> ${estudiante.generacion}</p>
-            </div>
+                    <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 11.5px;">
+                        <p style="margin: 3px 0;">
+                            <strong>FOLIO:</strong> ${folioFinal} &nbsp;|&nbsp;
+                            <strong>FECHA:</strong> ${escapeHTML(fechaAplicacion)}
+                        </p>
+                        <p style="margin: 3px 0;"><strong>NOMBRE:</strong> ${escapeHTML(estudiante.nombre)}</p>
+                        <p style="margin: 3px 0;"><strong>ESCUELA:</strong> ${escapeHTML(estudiante.escuela)}</p>
+                        <p style="margin: 3px 0;">
+                            <strong>SEMESTRE:</strong> ${escapeHTML(estudiante.semestre)} &nbsp;|&nbsp;
+                            <strong>GRUPO:</strong> "${escapeHTML(estudiante.grupo)}" &nbsp;|&nbsp;
+                            <strong>TURNO:</strong> ${escapeHTML(estudiante.turno)} &nbsp;|&nbsp;
+                            <strong>GENERACIÓN:</strong> ${escapeHTML(estudiante.generacion)}
+                        </p>
+                        <p style="margin: 3px 0;"><strong>ESPECIALIDAD:</strong> ${escapeHTML(estudiante.especialidad)}</p>
+                    </div>
 
-            <div style="margin-bottom: 20px;">
-              <h3 style="font-size: 13px; color: #1e3a8a; border-bottom: 1px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 8px;">LO QUE MÁS LE INTERESA:</h3>
-              <p style="font-size: 12px; margin: 4px 0;">Obtuvo una puntuación de <strong>${puntajes.intereses[maxInteres]}</strong> de un máximo de 10 en áreas relativas a carreras <strong>${interesInfo.area}</strong>.</p>
-              <p style="font-size: 11px; color: #334155; margin: 4px 0; text-align: justify;">${interesInfo.descripcion}</p>
-              <p style="font-size: 11px; margin: 6px 0;"><strong>Posibles carreras a seguir:</strong> ${interesInfo.carreras}</p>
-            </div>
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="font-size: 12.5px; font-weight: bold; color: #1e3a8a; border-bottom: 1px solid #1e3a8a; padding-bottom: 3px; margin-bottom: 8px;">LO QUE MÁS LE INTERESA:</h3>
+                        ${renderBloqueAreas(topIntereses, "intereses", puntajes)}
+                    </div>
 
-            <div style="margin-bottom: 20px;">
-              <h3 style="font-size: 13px; color: #1e3a8a; border-bottom: 1px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 8px;">TIENE APTITUDES PARA:</h3>
-              <p style="font-size: 12px; margin: 4px 0;">Obtuvo una puntuación de <strong>${puntajes.aptitudes[maxAptitud]}</strong> de un máximo de 4 en áreas relativas a carreras <strong>${aptitudInfo.area}</strong>.</p>
-              <p style="font-size: 11px; color: #334155; margin: 4px 0; text-align: justify;"><strong>Aptitudes que se destacan:</strong> ${aptitudInfo.aptitudes}</p>
-              <p style="font-size: 11px; margin: 6px 0;"><strong>Carreras afines:</strong> ${aptitudInfo.carreras}</p>
-            </div>
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="font-size: 12.5px; font-weight: bold; color: #065f46; border-bottom: 1px solid #065f46; padding-bottom: 3px; margin-bottom: 8px;">TIENE APTITUDES PARA:</h3>
+                        ${renderBloqueAreas(topAptitudes, "aptitudes", puntajes)}
+                    </div>
 
-            <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
-              Documento generado automáticamente- Test de Orientación Vocacional CHASIDE - Dr. William Rivera Reyes.
-            </div>
-        </div>
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="font-size: 12px; font-weight: bold; color: #334155; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 6px;">RESUMEN GENERAL POR ÁREA CHASIDE:</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                            <thead>
+                                <tr style="background-color: #f1f5f9; color: #334155;">
+                                    <th style="padding: 5px 6px; text-align: left; border-bottom: 1px solid #cbd5e1;">Área</th>
+                                    <th style="padding: 5px 6px; text-align: left; border-bottom: 1px solid #cbd5e1;">Descripción</th>
+                                    <th style="padding: 5px 6px; text-align: center; border-bottom: 1px solid #cbd5e1;">Interés</th>
+                                    <th style="padding: 5px 6px; text-align: center; border-bottom: 1px solid #cbd5e1;">Aptitud</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filasResumen}
+                            </tbody>
+                        </table>
+                    </div>
 
-            <!-- Botón de Impresión/Guardado (Con type="button" para NO reenviar el formulario) -->
-            <div class="text-center mt-6">
-                <button type="button" onclick="descargarPDF(event)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-200 text-base inline-flex items-center gap-2">
-                    🖨️ Guardar o Imprimir en PDF
-                </button>
-            </div>
-                `;
+                    <div style="margin-top: 20px; text-align: center; font-size: 10px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+                        Documento generado automáticamente - Test de Orientación Vocacional CHASIDE - Dr. William Rivera Reyes.
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="no-print text-center mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="descargarPDF(event)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-200 text-base inline-flex items-center gap-2">
+                        🖨️ Guardar o Imprimir en PDF
+                    </button>
+                    <button type="button" onclick="reiniciarTest()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3 px-6 rounded-lg transition duration-200 text-sm">
+                        🔄 Realizar nuevo test
+                    </button>
+                </div>
+            `;
 
             const form = document.getElementById("chasideForm");
             form.appendChild(contenedor);
             contenedor.scrollIntoView({ behavior: "smooth" });
         }
 
-function descargarPDF(e) {
-    if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
+        function descargarPDF(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            window.print();
+        }
 
-    const contenidoHoja = document.getElementById("hojaImpresionPDF").outerHTML;
+        function reiniciarTest() {
+            const form = document.getElementById("chasideForm");
+            form.reset();
 
-    // Crear una ventana limpia para la impresión
-    const ventanaImpresion = window.open('', '', 'height=700,width=850');
+            toggleOtroCampo("escuelaSelect", "escuelaOtraContainer", "escuelaOtra");
+            toggleOtroCampo("especialidadSelect", "especialidadOtraContainer", "especialidadOtra");
 
-    ventanaImpresion.document.write(`
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-            <meta charset="UTF-8">
-            <title>Constancia CHASIDE - ${datosEstudianteActual ? datosEstudianteActual.nombre : 'Estudiante'}</title>
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    background-color: #ffffff;
-                    margin: 0;
-                    padding: 20px;
-                    color: #1e293b;
-                }
-                #hojaImpresionPDF {
-                    width: 100% !important;
-                    max-width: 750px !important;
-                    margin: 0 auto !important;
-                    padding: 0 !important;
-                    border: none !important;
-                    box-shadow: none !important;
-                }
-                @page {
-                    size: letter portrait;
-                    margin: 12mm;
-                }
-            </style>
-        </head>
-        <body>
-            ${contenidoHoja}
-        </body>
-        </html>
-    `);
+            const contenedorPrevio = document.getElementById("seccionResultados");
+            if (contenedorPrevio) contenedorPrevio.remove();
 
-    ventanaImpresion.document.close();
-    ventanaImpresion.focus();
+            for (let i = 1; i <= PREGUNTAS_CHASIDE.length; i++) {
+                actualizarEstiloTarjeta(i);
+            }
+            actualizarProgreso();
 
-    setTimeout(() => {
-        ventanaImpresion.print();
-        ventanaImpresion.close();
-    }, 250);
-}
+            formularioEnviado = false;
+            const btn = document.getElementById("btnSubmit");
+            btn.disabled = false;
+            btn.textContent = "Obtener Resultados";
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
     </script>
 
-    <footer class="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 shadow-inner">
+    <footer class="no-print mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 shadow-inner">
         <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-2">
             <div>
                 <p class="font-semibold text-slate-700">Test de Orientación Vocacional CHASIDE</p>

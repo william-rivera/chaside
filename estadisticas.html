@@ -172,7 +172,9 @@
         // --- CONFIGURACIÓN DE SUPABASE ---
         const SUPABASE_URL = "https://kefnpgzmbtgkdtxqospv.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MEh236Nl0nRcrO9bFDT5ug_gx3t4dlv";
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+            db: { schema: 'chaside' }
+        });
 
         const AREAS_NOMBRE = {
             C: "Administrativas / Contables",
@@ -185,8 +187,39 @@
         };
 
         let datosGlobales = [];
+        let datosFiltradosActuales = [];
         let chartInteresesInstance = null;
         let chartComparativaInstance = null;
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parsearAreas(valor) {
+            if (!valor || valor === "N/A") return [];
+            return String(valor)
+                .split(",")
+                .map(s => s.trim().toUpperCase())
+                .filter(k => Boolean(AREAS_NOMBRE[k]));
+        }
+
+        function formatearAreas(valor) {
+            const areas = parsearAreas(valor);
+            if (areas.length === 0) return "-";
+            return areas.map(k => AREAS_NOMBRE[k]).join(", ");
+        }
+
+        function obtenerAreasPredominantes(conteo) {
+            const llaves = Object.keys(AREAS_NOMBRE);
+            const max = Math.max(...llaves.map(k => conteo[k] || 0));
+            if (max <= 0) return [];
+            return llaves.filter(k => conteo[k] === max);
+        }
 
         document.addEventListener("DOMContentLoaded", () => {
             cargarDatos();
@@ -209,10 +242,11 @@
         }
 
         function poblarSelectores(data) {
-            const escuelas = [...new Set(data.map(d => d.escuela))].filter(Boolean);
-            const generaciones = [...new Set(data.map(d => d.generacion))].filter(Boolean);
-            const especialidades = [...new Set(data.map(d => d.especialidad))].filter(Boolean);
-            const grupos = [...new Set(data.map(d => d.grupo))].filter(Boolean);
+            const ordenar = arr => arr.sort((a, b) => a.localeCompare(b, "es"));
+            const escuelas = ordenar([...new Set(data.map(d => d.escuela))].filter(Boolean));
+            const generaciones = ordenar([...new Set(data.map(d => d.generacion))].filter(Boolean));
+            const especialidades = ordenar([...new Set(data.map(d => d.especialidad))].filter(Boolean));
+            const grupos = ordenar([...new Set(data.map(d => d.grupo))].filter(Boolean));
 
             llenarSelect("filtroEscuela", escuelas, "Todas las escuelas");
             llenarSelect("filtroGeneracion", generaciones, "Todas las generaciones");
@@ -224,9 +258,12 @@
             const sel = document.getElementById(id);
             if (!sel) return;
             const valorActual = sel.value;
-            sel.innerHTML = `<option value="">${textoDefecto}</option>`;
+            sel.innerHTML = `<option value="">${escapeHTML(textoDefecto)}</option>`;
             opciones.forEach(op => {
-                sel.innerHTML += `<option value="${op}">${op}</option>`;
+                const option = document.createElement("option");
+                option.value = op;
+                option.textContent = op;
+                sel.appendChild(option);
             });
             sel.value = valorActual;
         }
@@ -247,6 +284,8 @@
             if (especialidad) datosFiltrados = datosFiltrados.filter(item => item.especialidad === especialidad);
             if (grupo) datosFiltrados = datosFiltrados.filter(item => item.grupo === grupo);
             if (turno !== "TODOS") datosFiltrados = datosFiltrados.filter(item => item.turno === turno);
+
+            datosFiltradosActuales = datosFiltrados;
 
             // Función unificada que actualiza KPIs, Gráficas y Tabla
             actualizarDashboard(datosFiltrados);
@@ -271,23 +310,27 @@
             const conteoAptitud = { C: 0, H: 0, A: 0, S: 0, I: 0, D: 0, E: 0 };
 
             datos.forEach(d => {
-                if (d.top_interes) conteoInteres[d.top_interes]++;
-                if (d.top_aptitud) conteoAptitud[d.top_aptitud]++;
+                parsearAreas(d.top_interes).forEach(k => conteoInteres[k]++);
+                parsearAreas(d.top_aptitud).forEach(k => conteoAptitud[k]++);
             });
 
-            const maxI = Object.keys(conteoInteres).reduce((a, b) => conteoInteres[a] > conteoInteres[b] ? a : b);
-            const maxA = Object.keys(conteoAptitud).reduce((a, b) => conteoAptitud[a] > conteoAptitud[b] ? a : b);
+            const maxIntereses = obtenerAreasPredominantes(conteoInteres);
+            const maxAptitudes = obtenerAreasPredominantes(conteoAptitud);
 
-            document.getElementById("kpiInteres").textContent = AREAS_NOMBRE[maxI] || maxI;
-            document.getElementById("kpiAptitud").textContent = AREAS_NOMBRE[maxA] || maxA;
+            document.getElementById("kpiInteres").textContent =
+                maxIntereses.length > 0 ? maxIntereses.map(k => AREAS_NOMBRE[k]).join(" / ") : "-";
+            document.getElementById("kpiAptitud").textContent =
+                maxAptitudes.length > 0 ? maxAptitudes.map(k => AREAS_NOMBRE[k]).join(" / ") : "-";
         }
 
         function renderizarGraficas(datos) {
             const etiquetas = Object.values(AREAS_NOMBRE);
             const llaves = Object.keys(AREAS_NOMBRE);
 
-            // Conteo de top_interes
-            const conteoIntereses = llaves.map(k => datos.filter(d => d.top_interes === k).length);
+            // Conteo de top_interes (incluyendo empates)
+            const conteoIntereses = llaves.map(k =>
+                datos.filter(d => parsearAreas(d.top_interes).includes(k)).length
+            );
 
             // Promedios de puntajes por área
             const promInteres = llaves.map(k => {
@@ -310,7 +353,7 @@
                 data: {
                     labels: etiquetas,
                     datasets: [{
-                        label: "Cantidad de Alumnos",
+                        label: "Menciones como Top Interés (incl. empates)",
                         data: conteoIntereses,
                         backgroundColor: "#2563eb"
                     }]
@@ -345,44 +388,62 @@
                 const fecha = d.creado_el ? new Date(d.creado_el).toLocaleDateString("es-MX") : 'N/A';
                 return `
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
-                    <td class="p-3 font-mono text-xs font-bold text-slate-700">${d.folio || 'S/F'}</td>
-                    <td class="p-3">${d.semestre || '-'}</td>
-                    <td class="p-3 font-semibold text-slate-800">${d.grupo || '-'}</td>
-                    <td class="p-3">${d.turno || 'N/A'}</td>
-                    <td class="p-3">${d.especialidad || '-'}</td>
-                    <td class="p-3 font-semibold text-blue-700">${AREAS_NOMBRE[d.top_interes] || d.top_interes || '-'}</td>
-                    <td class="p-3 font-semibold text-emerald-700">${AREAS_NOMBRE[d.top_aptitud] || d.top_aptitud || '-'}</td>
-                    <td class="p-3 text-xs text-slate-500">${fecha}</td>
+                    <td class="p-3 font-mono text-xs font-bold text-slate-700">${escapeHTML(d.folio || 'S/F')}</td>
+                    <td class="p-3">${escapeHTML(d.semestre || '-')}</td>
+                    <td class="p-3 font-semibold text-slate-800">${escapeHTML(d.grupo || '-')}</td>
+                    <td class="p-3">${escapeHTML(d.turno || 'N/A')}</td>
+                    <td class="p-3">${escapeHTML(d.especialidad || '-')}</td>
+                    <td class="p-3 font-semibold text-blue-700">${escapeHTML(formatearAreas(d.top_interes))}</td>
+                    <td class="p-3 font-semibold text-emerald-700">${escapeHTML(formatearAreas(d.top_aptitud))}</td>
+                    <td class="p-3 text-xs text-slate-500">${escapeHTML(fecha)}</td>
                 </tr>
             `}).join('');
         }
 
-        function exportarCSV() {
-            if (datosGlobales.length === 0) return;
+        function escaparCSV(valor) {
+            return `"${String(valor ?? '').replace(/"/g, '""')}"`;
+        }
 
-            const encabezados = ["Folio", "Nombre", "Escuela", "Semestre", "Grupo", "Turno", "Generacion", "Especialidad", "Top Interes", "Top Aptitud", "Fecha"];
-            const filas = datosGlobales.map(d => [
-                `"${d.folio || ''}"`,
-                `"${d.nombre || ''}"`,
-                `"${d.escuela || ''}"`,
-                `"${d.semestre || ''}"`,
-                `"${d.grupo || ''}"`,
-                `"${d.turno || ''}"`,
-                `"${d.generacion || ''}"`,
-                `"${d.especialidad || ''}"`,
-                `"${d.top_interes || ''}"`,
-                `"${d.top_aptitud || ''}"`,
-                `"${d.creado_el || ''}"`
+        function exportarCSV() {
+            const fuente = datosFiltradosActuales;
+            if (fuente.length === 0) {
+                alert("No hay registros filtrados para exportar.");
+                return;
+            }
+
+            const encabezados = [
+                "Folio", "Escuela", "Semestre", "Grupo", "Turno", "Generacion", "Especialidad",
+                "Top Interes", "Top Aptitud",
+                "Interes_C", "Interes_H", "Interes_A", "Interes_S", "Interes_I", "Interes_D", "Interes_E",
+                "Aptitud_C", "Aptitud_H", "Aptitud_A", "Aptitud_S", "Aptitud_I", "Aptitud_D", "Aptitud_E",
+                "Fecha"
+            ];
+            const filas = fuente.map(d => [
+                escaparCSV(d.folio),
+                escaparCSV(d.escuela),
+                escaparCSV(d.semestre),
+                escaparCSV(d.grupo),
+                escaparCSV(d.turno),
+                escaparCSV(d.generacion),
+                escaparCSV(d.especialidad),
+                escaparCSV(d.top_interes),
+                escaparCSV(d.top_aptitud),
+                d.interes_c ?? 0, d.interes_h ?? 0, d.interes_a ?? 0, d.interes_s ?? 0, d.interes_i ?? 0, d.interes_d ?? 0, d.interes_e ?? 0,
+                d.aptitud_c ?? 0, d.aptitud_h ?? 0, d.aptitud_a ?? 0, d.aptitud_s ?? 0, d.aptitud_i ?? 0, d.aptitud_d ?? 0, d.aptitud_e ?? 0,
+                escaparCSV(d.creado_el)
             ]);
 
-            const contenidoCSV = "data:text/csv;charset=utf-8,\uFEFF" + [encabezados.join(","), ...filas.map(e => e.join(","))].join("\n");
-            const encodedUri = encodeURI(contenidoCSV);
+            const csvTexto = "\uFEFF" + [encabezados.join(","), ...filas.map(e => e.join(","))].join("\n");
+            const blob = new Blob([csvTexto], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const hoy = new Date().toISOString().slice(0, 10);
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", "reporte_chaside_cbtis142.csv");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `reporte_chaside_${hoy}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         }
     </script>
 
